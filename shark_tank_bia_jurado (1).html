@@ -1,0 +1,444 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .hero {
+    background: linear-gradient(135deg, #0a1628 0%, #0d2240 50%, #0a1628 100%);
+    border-radius: var(--border-radius-lg);
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(29,158,117,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-title { font-size: 28px; font-weight: 500; color: #fff; letter-spacing: 2px; }
+  .hero-sub { font-size: 13px; color: #1D9E75; letter-spacing: 3px; margin-top: 4px; }
+  .shark-icon { font-size: 40px; margin-bottom: 8px; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .expositor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .expositor-btn {
+    padding: 10px 8px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .expositor-btn:hover { background: var(--color-background-secondary); border-color: #1D9E75; }
+  .expositor-btn.active { background: #0F6E56; color: #fff; border-color: #1D9E75; }
+  .expositor-btn .num { font-size: 10px; color: #1D9E75; display: block; margin-bottom: 2px; }
+  .expositor-btn.active .num { color: #9FE1CB; }
+  .eval-panel {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .proyecto-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .proyecto-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #0F6E56;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 500;
+  }
+  .proyecto-name-input {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    border-bottom: 1px solid var(--color-border-tertiary);
+    background: transparent;
+    color: var(--color-text-primary);
+    padding: 4px 0;
+    outline: none;
+  }
+  .proyecto-name-input:focus { border-bottom-color: #1D9E75; }
+  .criterios-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .criterios-title.proyecto-label { background: #E1F5EE; color: #0F6E56; }
+  .criterios-title.pres-label { background: #E6F1FB; color: #185FA5; }
+  .criterio-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .criterio-row:last-child { border-bottom: none; }
+  .criterio-name { flex: 1; font-size: 13px; color: var(--color-text-primary); }
+  .criterio-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .stars { display: flex; gap: 4px; }
+  .star {
+    width: 28px; height: 28px;
+    border-radius: 4px;
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.1s;
+  }
+  .star:hover { background: #E1F5EE; color: #0F6E56; border-color: #1D9E75; }
+  .star.active { background: #0F6E56; color: #fff; border-color: #0F6E56; }
+  .star.active.pres { background: #185FA5; border-color: #185FA5; }
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    margin-bottom: 16px;
+  }
+  .score-big { font-size: 36px; font-weight: 500; color: #1D9E75; min-width: 60px; }
+  .score-label { font-size: 12px; color: var(--color-text-secondary); }
+  .score-max { font-size: 13px; color: var(--color-text-secondary); }
+  .score-breakdown { display: flex; gap: 12px; margin-top: 4px; }
+  .score-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .score-pill.p { background: #E1F5EE; color: #085041; }
+  .score-pill.b { background: #E6F1FB; color: #0C447C; }
+  .jurado-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .jurado-tab {
+    flex: 1;
+    padding: 8px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .jurado-tab.active { background: #0a1628; color: #1D9E75; border-color: #1D9E75; }
+  .comentario-area {
+    width: 100%;
+    min-height: 60px;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    padding: 10px;
+    resize: none;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .comentario-area:focus { border-color: #1D9E75; }
+  .btn-guardar {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--border-radius-md);
+    border: none;
+    background: #1D9E75;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+  .btn-guardar:hover { background: #0F6E56; }
+  .ranking-section {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 20px;
+  }
+  .ranking-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .ranking-row:last-child { border-bottom: none; }
+  .rank-pos {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+  }
+  .rank-1 { background: #FAC775; color: #412402; }
+  .rank-2 { background: #D3D1C7; color: #2C2C2A; }
+  .rank-3 { background: #F5C4B3; color: #4A1B0C; }
+  .rank-n { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .rank-name { flex: 1; font-size: 13px; color: var(--color-text-primary); }
+  .rank-score { font-size: 15px; font-weight: 500; color: #1D9E75; }
+  .rank-bar-wrap { width: 80px; height: 6px; background: var(--color-background-secondary); border-radius: 3px; }
+  .rank-bar { height: 6px; border-radius: 3px; background: #1D9E75; }
+  .empty-state { font-size: 13px; color: var(--color-text-secondary); text-align: center; padding: 20px 0; }
+  .tabs-main { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab-main {
+    padding: 8px 16px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-main.active { background: #0a1628; color: #1D9E75; border-color: #1D9E75; }
+</style>
+
+<div style="padding: 16px 0;">
+  <div class="hero">
+    <div class="shark-icon">🦈</div>
+    <div class="hero-title">BIA PROYECTOS</div>
+    <div class="hero-sub">SHARK TANK · JURADO</div>
+  </div>
+
+  <div class="tabs-main">
+    <button class="tab-main active" onclick="showTab('evaluar')">Evaluar proyecto</button>
+    <button class="tab-main" onclick="showTab('ranking')">Ranking general</button>
+  </div>
+
+  <div id="tab-evaluar">
+    <div class="section-title">Selecciona el expositor</div>
+    <div class="expositor-grid" id="expositor-grid"></div>
+
+    <div class="jurado-tabs">
+      <button class="jurado-tab active" onclick="setJurado(0)">Jurado 1</button>
+      <button class="jurado-tab" onclick="setJurado(1)">Jurado 2</button>
+      <button class="jurado-tab" onclick="setJurado(2)">Jurado 3</button>
+    </div>
+
+    <div class="score-bar">
+      <div>
+        <div class="score-label">Puntaje total (3 jurados)</div>
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span class="score-big" id="score-total">0</span>
+          <span class="score-max">/ 75 pts</span>
+        </div>
+        <div class="score-breakdown">
+          <span class="score-pill p" id="score-proy">Proyecto: 0/45</span>
+          <span class="score-pill b" id="score-pres">Presentación: 0/30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="eval-panel">
+      <div class="proyecto-header">
+        <div class="proyecto-num" id="exp-num">1</div>
+        <input class="proyecto-name-input" id="proyecto-name" placeholder="Nombre del proyecto..." oninput="saveProyectName()">
+      </div>
+
+      <div class="criterios-title proyecto-label">Criterios del proyecto</div>
+      <div id="criterios-proyecto"></div>
+
+      <div style="margin-top:16px;"></div>
+      <div class="criterios-title pres-label">Criterios de presentación</div>
+      <div id="criterios-pres"></div>
+
+      <div style="margin-top:16px;">
+        <div class="section-title">Comentario del jurado</div>
+        <textarea class="comentario-area" id="comentario" placeholder="Escribe un comentario breve sobre este proyecto..."></textarea>
+      </div>
+
+      <button class="btn-guardar" onclick="guardar()">Guardar evaluación ✓</button>
+    </div>
+  </div>
+
+  <div id="tab-ranking" style="display:none;">
+    <div class="ranking-section">
+      <div class="section-title" style="margin-bottom:16px;">Tabla de posiciones</div>
+      <div id="ranking-list"><div class="empty-state">Aún no hay evaluaciones guardadas</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXPOSITORES = Array.from({length:12},(_,i)=>({id:i,label:`Expositor ${i+1}`,proyecto:'',scores:{}}));
+const CRITERIOS_P = [
+  {id:'cp1', name:'Impacto en productividad', desc:'¿Cuánto tiempo o esfuerzo ahorra?'},
+  {id:'cp2', name:'Integración real de IA', desc:'¿La IA es el corazón del proyecto?'},
+  {id:'cp3', name:'Aplicabilidad al equipo', desc:'¿Otros en Bia podrían usarlo?'},
+];
+const CRITERIOS_B = [
+  {id:'cb1', name:'Creatividad de la presentación', desc:'¿Qué tan original y memorable fue?'},
+  {id:'cb2', name:'Claridad de la presentación', desc:'¿Se entiende bien qué hace y por qué importa?'},
+];
+
+let currentExp = 0;
+let currentJurado = 0;
+let data = {};
+
+function key(e,j) { return `e${e}_j${j}`; }
+
+function getData(e,j) {
+  const k = key(e,j);
+  if(!data[k]) data[k] = {scores:{}, comentario:'', saved:false};
+  return data[k];
+}
+
+function initExpositores() {
+  const grid = document.getElementById('expositor-grid');
+  grid.innerHTML = '';
+  EXPOSITORES.forEach((exp,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'expositor-btn' + (i===currentExp?' active':'');
+    btn.innerHTML = `<span class="num">#${i+1}</span>${exp.proyecto||'Expositor '+(i+1)}`;
+    btn.onclick = () => { currentExp = i; refresh(); };
+    grid.appendChild(btn);
+  });
+}
+
+function renderCriterios(container, criterios, tipo) {
+  container.innerHTML = '';
+  criterios.forEach(c => {
+    const d = getData(currentExp, currentJurado);
+    const val = d.scores[c.id] || 0;
+    const row = document.createElement('div');
+    row.className = 'criterio-row';
+    let stars = '';
+    for(let s=1;s<=5;s++){
+      stars += `<button class="star ${val>=s?'active'+(tipo==='b'?' pres':''):''}" 
+        onclick="setScore('${c.id}',${s},'${tipo}')" title="${s}">${s}</button>`;
+    }
+    row.innerHTML = `
+      <div style="flex:1;">
+        <div class="criterio-name">${c.name}</div>
+        <div class="criterio-desc">${c.desc}</div>
+      </div>
+      <div class="stars" id="stars-${c.id}">${stars}</div>`;
+    container.appendChild(row);
+  });
+}
+
+function setScore(cid, val, tipo) {
+  const d = getData(currentExp, currentJurado);
+  d.scores[cid] = val;
+  renderCriterios(document.getElementById('criterios-' + (tipo==='p'?'proyecto':'pres')),
+    tipo==='p'?CRITERIOS_P:CRITERIOS_B, tipo);
+  updateScoreBar();
+}
+
+function updateScoreBar() {
+  let totalAll = 0, totalProy = 0, totalPres = 0;
+  for(let j=0;j<3;j++){
+    const d = getData(currentExp, j);
+    CRITERIOS_P.forEach(c => { totalProy += d.scores[c.id]||0; totalAll += d.scores[c.id]||0; });
+    CRITERIOS_B.forEach(c => { totalPres += d.scores[c.id]||0; totalAll += d.scores[c.id]||0; });
+  }
+  document.getElementById('score-total').textContent = totalAll;
+  document.getElementById('score-proy').textContent = `Proyecto: ${totalProy}/45`;
+  document.getElementById('score-pres').textContent = `Presentación: ${totalPres}/30`;
+}
+
+function saveProyectName() {
+  EXPOSITORES[currentExp].proyecto = document.getElementById('proyecto-name').value;
+  initExpositores();
+}
+
+function guardar() {
+  const d = getData(currentExp, currentJurado);
+  d.comentario = document.getElementById('comentario').value;
+  d.saved = true;
+  const btn = document.querySelector('.btn-guardar');
+  btn.textContent = '¡Guardado! ✓';
+  btn.style.background = '#085041';
+  setTimeout(()=>{ btn.textContent = 'Guardar evaluación ✓'; btn.style.background='#1D9E75'; }, 1500);
+}
+
+function setJurado(j) {
+  currentJurado = j;
+  document.querySelectorAll('.jurado-tab').forEach((t,i) => t.classList.toggle('active', i===j));
+  refresh();
+}
+
+function showTab(t) {
+  document.getElementById('tab-evaluar').style.display = t==='evaluar'?'block':'none';
+  document.getElementById('tab-ranking').style.display = t==='ranking'?'block':'none';
+  document.querySelectorAll('.tab-main').forEach((el,i) => el.classList.toggle('active', (i===0&&t==='evaluar')||(i===1&&t==='ranking')));
+  if(t==='ranking') renderRanking();
+}
+
+function renderRanking() {
+  const scores = EXPOSITORES.map((exp,i) => {
+    let total = 0;
+    for(let j=0;j<3;j++){
+      const d = getData(i,j);
+      [...CRITERIOS_P,...CRITERIOS_B].forEach(c => total += d.scores[c.id]||0);
+    }
+    return { name: exp.proyecto||`Expositor ${i+1}`, total, idx: i };
+  }).sort((a,b)=>b.total-a.total);
+
+  const list = document.getElementById('ranking-list');
+  const hasScores = scores.some(s=>s.total>0);
+  if(!hasScores){ list.innerHTML='<div class="empty-state">Aún no hay evaluaciones guardadas</div>'; return; }
+  list.innerHTML = '';
+  scores.forEach((s,i) => {
+    const pct = Math.round((s.total/75)*100);
+    const posClass = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    const row = document.createElement('div');
+    row.className = 'ranking-row';
+    row.innerHTML = `
+      <div class="rank-pos ${posClass}">${typeof medal==='string'?medal:medal}</div>
+      <div class="rank-name">${s.name}</div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${pct}%"></div></div>
+      <div class="rank-score">${s.total} pts</div>`;
+    list.appendChild(row);
+  });
+}
+
+function refresh() {
+  initExpositores();
+  document.getElementById('exp-num').textContent = currentExp + 1;
+  document.getElementById('proyecto-name').value = EXPOSITORES[currentExp].proyecto || '';
+  const d = getData(currentExp, currentJurado);
+  document.getElementById('comentario').value = d.comentario || '';
+  renderCriterios(document.getElementById('criterios-proyecto'), CRITERIOS_P, 'p');
+  renderCriterios(document.getElementById('criterios-pres'), CRITERIOS_B, 'b');
+  updateScoreBar();
+}
+
+refresh();
+</script>
